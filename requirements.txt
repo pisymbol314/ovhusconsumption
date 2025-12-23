@@ -1,0 +1,4 @@
+fastapi>=0.100
+uvicorn[standard]>=0.20
+ovh>=1.2
+Flask>=3.0.3

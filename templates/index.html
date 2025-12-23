@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OVHcloud US - Service Cost Estimator</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+      margin: 0; padding: 0; background: linear-gradient(135deg, #F5F6F5 0%, #E8ECEF 100%);
+      min-height: 100vh;
+    }
+    .container { max-width: 1800px; margin: 0 auto; padding: 1.5 rem 2rem; }
+    
+    /* Header */
+    .header { 
+      text-align: center; 
+      background: white; 
+      padding: 2rem; 
+      border-radius: 12px; 
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+    }
+    .logo { 
+      width: 200px; 
+      height: auto; 
+      margin-bottom: 1rem;
+    }
+    h1 { 
+      color: #010e9c; 
+      font-size: 2.2rem; 
+      font-weight: 700; 
+      margin: 0;
+    }
+    .subtitle { color: #666; font-size: 1.1rem; margin-top: 0.5rem; }
+
+
+    /* Form */
+    .form-section { 
+      background: white; 
+      padding: 2.5rem; 
+      border-radius: 12px; 
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+    }
+    .form-group { 
+      margin-bottom: 1.5rem; 
+    }
+    label { 
+      display: block; 
+      margin-bottom: 0.5rem; 
+      font-weight: 600; 
+      color: #333;
+      font-size: 0.95rem;
+    }
+    input, select { 
+      width: 100%; 
+      padding: 0.875rem 1rem; 
+      border: 2px solid #E1E5E9; 
+      border-radius: 8px; 
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    input:focus, select:focus { 
+      outline: none; 
+      border-color: #010e9c; 
+      box-shadow: 0 0 0 3px rgba(1,14,156,0.1);
+    }
+    .btn { 
+      background: linear-gradient(135deg, #010e9c 0%, #1a3dc9 100%); 
+      color: white; 
+      border: none; 
+      padding: 1rem 2.5rem; 
+      border-radius: 8px; 
+      font-size: 1.1rem; 
+      font-weight: 600; 
+      cursor: pointer; 
+      transition: all 0.3s ease;
+      display: flex; 
+      align-items: center; 
+      gap: 0.5rem;
+      margin: 0 auto;
+    }
+    .btn:hover { 
+      transform: translateY(-2px); 
+      box-shadow: 0 8px 25px rgba(1,14,156,0.3);
+      background: linear-gradient(135deg, #0a0f85 0%, #142faf 100%);
+    }
+
+
+    /* Summary Card */
+    .summary-card { 
+      background: linear-gradient(135deg, #010e9c 0%, #1a3dc9 100%); 
+      color: white; 
+      padding: 2rem; 
+      border-radius: 12px; 
+      margin-bottom: 2rem;
+      text-align: center;
+      box-shadow: 0 8px 30px rgba(1,14,156,0.3);
+    }
+    .summary-stats { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+      gap: 1.5rem; 
+      margin-top: 1.5rem;
+    }
+    .stat { 
+      background: rgba(255,255,255,0.2); 
+      padding: 1.5rem; 
+      border-radius: 10px; 
+      backdrop-filter: blur(10px);
+    }
+    .stat-number { font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .stat-label { font-size: 0.95rem; opacity: 0.9; }
+
+
+    /* Vouchers Card */
+    .voucher-card {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .voucher-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      color: #010e9c;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+    .voucher-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .voucher-item {
+      border-radius: 10px;
+      border: 1px solid #E1E5E9;
+      padding: 1rem 1.25rem;
+      background: #F9FAFB;
+    }
+    .voucher-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 0.25rem;
+    }
+    .voucher-amount {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #10B981;
+    }
+    .voucher-empty {
+      font-size: 0.9rem;
+      color: #6B7280;
+    }
+
+
+    /* Results Table */
+    .results-section { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+    .results-header { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      margin-bottom: 1.5rem; 
+      flex-wrap: wrap; 
+      gap: 1rem;
+    }
+    .results-count { 
+      background: #E3F2FD; 
+      color: #010e9c; 
+      padding: 0.75rem 1.5rem; 
+      border-radius: 25px; 
+      font-weight: 600;
+    }
+    table { 
+      width: 100%; 
+      border-collapse: separate; 
+      border-spacing: 0; 
+      border-radius: 12px; 
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      font-size: 0.95rem;
+    }
+    th { 
+      background: linear-gradient(135deg, #010e9c 0%, #1a3dc9 100%); 
+      color: white; 
+      padding: 1.25rem 1rem; 
+      text-align: left; 
+      font-weight: 600; 
+      font-size: 0.9rem; 
+      text-transform: uppercase; 
+      letter-spacing: 0.5px;
+    }
+    td { 
+      padding: 1.25rem 1rem; 
+      border-bottom: 1px solid #F1F3F4; 
+    }
+    tr:hover { background: #F8FAFC; }
+    .cost-positive { color: #10B981; font-weight: 600; }
+    .cost-negative { color: #EF4444; font-weight: 600; }
+    .error { 
+      background: #FEF2F2; 
+      color: #DC2626; 
+      padding: 1.5rem; 
+      border-radius: 8px; 
+      border-left: 4px solid #EF4444;
+      margin: 1rem 0;
+    }
+
+
+    .subsection-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #010e9c;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .subsection-caption {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 1.5rem;
+    }
+
+
+    @media (max-width: 768px) {
+      .container { padding: 1rem; }
+      h1 { font-size: 1.8rem; }
+      .summary-stats { grid-template-columns: 1fr; }
+      table { font-size: 0.85rem; }
+      th, td { padding: 0.75rem 0.5rem; }
+      .voucher-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <img src="https://corporate.ovhcloud.com/sites/default/files/styles/large_screens_1x/public/2022-03/ovhcloud-logo2.png" alt="OVHcloud US" class="logo">
+      <h1><i class="fas fa-chart-line"></i> Service Cost Estimator</h1>
+      <p class="subtitle">View your OVHcloud US services and monthly cost forecasts</p>
+      
+      <!-- Token Generator Link -->
+      <div style="margin-top: 1.5rem; padding: 1rem; background: #E3F2FD; border-radius: 8px; border-left: 4px solid #010e9c;">
+        <i class="fas fa-key" style="color: #010e9c; margin-right: 0.5rem;"></i>
+        <a href="https://api.us.ovhcloud.com/createToken/" target="_blank" style="color: #010e9c; text-decoration: none; font-weight: 600;">
+          Need API credentials? Generate them here →
+        </a>
+      </div>
+
+
+      <!-- Disclaimer -->
+      <div style="margin-top: 1.5rem; padding: 1rem; background: #FFF3CD; border-radius: 8px; border-left: 4px solid #FFC107; font-size: 0.9rem;">
+        <i class="fas fa-info-circle" style="color: #856404; margin-right: 0.5rem;"></i>
+        <strong>Disclaimer:</strong> This feature is under development. Results shown here are for reference only and not meant to be used as actual bill.
+      </div>
+    </div>
+
+
+    <!-- Form -->
+    <div class="form-section">
+      <form method="POST">
+        <div class="form-group">
+          <label for="endpoint"><i class="fas fa-globe"></i> OVH Endpoint</label>
+          <select id="endpoint" name="endpoint">
+            <option value="ovh-us" selected>OVH US</option>
+          </select>
+        </div>
+
+
+        <div class="form-group">
+          <label for="application_key"><i class="fas fa-key"></i> Application Key (AK)</label>
+          <input type="text" id="application_key" name="application_key" required>
+        </div>
+
+
+        <div class="form-group">
+          <label for="application_secret"><i class="fas a-lock"></i> Application Secret (AS)</label>
+          <input type="password" id="application_secret" name="application_secret" required>
+        </div>
+
+
+        <div class="form-group">
+          <label for="consumer_key"><i class="fas fa-fingerprint"></i> Consumer Key (CK)</label>
+          <input type="text" id="consumer_key" name="consumer_key" required>
+        </div>
+
+
+        <button type="submit" class="btn">
+          <i class="fas fa-rocket"></i>
+          Fetch Services
+        </button>
+      </form>
+
+
+      {% if error %}
+        <div class="error">
+          <i class="fas fa-exclamation-triangle"></i>
+          {{ error }}
+        </div>
+      {% endif %}
+    </div>
+
+
+    {% if services %}
+      <!-- Summary Card -->
+      <div class="summary-card">
+        <h2><i class="fas fa-analytics"></i> Cost Summary</h2>
+        <p>Generated on {{ timestamp }} | Customer: {{ customer_code }}</p>
+        <div class="summary-stats">
+          <div class="stat">
+            <div class="stat-number">{{ services|length }}</div>
+            <div class="stat-label">Total Services</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">${{ total_cost|round(2) }}</div>
+            <div class="stat-label">Current Cost</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">${{ total_forecast|round(2) }}</div>
+            <div class="stat-label">Monthly Forecast*</div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Voucher Summary Card -->
+      <div class="voucher-card">
+        <div class="voucher-header">
+          <i class="fas fa-gift"></i>
+          Voucher balances
+        </div>
+        {% if voucher_balances and voucher_balances|length > 0 %}
+          <div class="voucher-list">
+            {% for v in voucher_balances %}
+              <div class="voucher-item">
+                <div class="voucher-name">{{ v.balanceName }}</div>
+                {% if v.amount_text != "-" %}
+                  <div class="voucher-amount">
+                    {% if v.amount_value is not none %}
+                      ${{ "%.2f"|format(v.amount_value) }}
+                    {% else %}
+                      {{ v.amount_text }}
+                    {% endif %}
+                  </div>
+                {% else %}
+                  <div class="voucher-empty">No amount information available.</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="voucher-empty">
+            No active vouchers were found on this account.
+          </p>
+        {% endif %}
+      </div>
+
+
+      <!-- Results Table -->
+      <div class="results-section">
+        <div class="results-header">
+          <h2><i class="fas fa-list"></i> All Services</h2>
+          <div class="results-count">
+            <i class="fas fa-server"></i> {{ services|length }} services found
+          </div>
+        </div>
+        <table>
+          <caption style="caption-side: bottom; padding: 0.5rem; font-size: 0.85rem; color: #555;">
+            * Monthly forecast if your usage remains the same.
+          </caption>
+          <thead>
+            <tr>
+              <th><i class="fas fa-hashtag"></i> Service ID</th>
+              <th><i class="fas fa-link"></i> Service Name</th>
+              <th><i class="fas fa-tag"></i> Type</th>
+              <th><i class="fas fa-dollar-sign"></i> Current Cost</th>
+              <th><i class="fas fa-calendar-alt"></i> Monthly Forecast*</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in services %}
+              <tr>
+                <td>{{ s.service_id }}</td>
+                <td>{{ s.url }}</td>
+                <td>{{ s.service_type }}</td>
+                <td class="{% if s.cost != 'N/A' and s.cost|float > 0 %}cost-positive{% endif %}">
+                  {% if s.cost != 'N/A' and s.cost|float > 0 %}
+                    ${{ s.cost }}
+                  {% elif s.cost != 'N/A' %}
+                    ${{ s.cost }}
+                  {% else %}
+                    -
+                  {% endif %}
+                </td>
+                <td class="{% if s.forecasted_monthly_cost != 'N/A' and s.forecasted_monthly_cost|float > 0 %}cost-positive{% endif %}">
+                  {% if s.forecasted_monthly_cost != 'N/A' and s.forecasted_monthly_cost|float > 0 %}
+                    ${{ s.forecasted_monthly_cost }}
+                  {% elif s.forecasted_monthly_cost != 'N/A' %}
+                    ${{ s.forecasted_monthly_cost }}
+                  {% else %}
+                    -
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+
+      {% if public_cloud_details %}
+        <div class="results-section">
+          <div class="subsection-title">
+            <i class="fas fa-cloud"></i> Public Cloud Project details
+          </div>
+          <p class="subsection-caption">
+            Per-resource consumption details for each Public Cloud Project service.
+          </p>
+
+
+          {% for s in services %}
+            {% if s.service_type == 'Public Cloud Project' %}
+              {% set sid = s.service_id|string %}
+              {% set details = public_cloud_details.get(sid) %}
+              {% if details and details|length > 0 %}
+                <div style="margin-bottom: 2rem;">
+                  <div class="results-header" style="margin-bottom: 0.75rem;">
+                    <h3 style="margin: 0; font-size: 1.1rem; color: #010e9c;">
+                      <i class="fas fa-project-diagram"></i>
+                      Service {{ sid }} – {{ s.url }}
+                    </h3>
+                    <div class="results-count">
+                      <i class="fas fa-layer-group"></i> {{ details|length }} line items
+                    </div>
+                  </div>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Plan Code</th>
+                        <th>Region</th>
+                        <th>Resource UUID</th>
+                        <th>Unique ID</th>
+                        <th>Begin</th>
+                        <th>End</th>
+                        <th>Quantity</th>
+                        <th>Total Price</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for row in details %}
+                        <tr>
+                          <td>{{ row.planCode }}</td>
+                          <td>{{ row.region }}</td>
+                          <td>{{ row.resource_uuid }}</td>
+                          <td>{{ row.uniqueId }}</td>
+                          <td>{{ row.beginDate }}</td>
+                          <td>{{ row.endDate }}</td>
+                          <td>{{ row.quantity }}</td>
+                          <td class="{% if row.price_value != 'N/A' and row.price_value|float > 0 %}cost-positive{% endif %}">
+                            {% if row.price_value != 'N/A' %}
+                              ${{ '%.2f'|format(row.price_value) }}
+                            {% else %}
+                              {{ row.price_text or '-' }}
+                            {% endif %}
+                          </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</body>
+</html>
